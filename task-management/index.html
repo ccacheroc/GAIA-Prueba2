@@ -25,10 +25,74 @@
     <!-- [Feature: Task Management] [Story: All] [Ticket: TM-SETUP-OTH-T01] -->
     <!-- Main application container - structure to be implemented in TM-USER-001-FE-T01 -->
     <div id="app">
-        <!-- Header - will contain app title and task counter -->
-        <!-- Task input form - will be added in TM-USER-002-FE-T01 -->
-        <!-- Task list container - will be added in TM-USER-001-FE-T01 -->
-        <!-- Empty state - will be added in TM-USER-001-FE-T01 -->
+        <!-- Header -->
+        <header class="app-header">
+            <h1 class="app-title">TaskFlow</h1>
+            <p id="task-counter" class="task-counter" aria-live="polite">
+                Cargando tareas...
+            </p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Task Input Placeholder (TM-USER-002) -->
+            <section id="task-input-container" class="task-input-container">
+                <!-- Task Form will be injected here in TM-USER-002-FE-T01 -->
+            </section>
+
+            <!-- Task List Container -->
+            <ul id="task-list" class="task-list" role="list" aria-label="Lista de tareas">
+                <!-- Tasks will be rendered here by JS -->
+            </ul>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="empty-state" aria-labelledby="empty-message">
+                <div class="empty-state__illustration">
+                    <!-- Empty State Illustration -->
+                    <svg width="250" height="200" viewBox="0 0 250 200" fill="none" xmlns="http://www.w3.org/2000/svg"
+                        role="img" aria-labelledby="empty-state-title">
+                        <title id="empty-state-title">Ilustración de lista de tareas vacía</title>
+
+                        <!-- Clipboard background -->
+                        <rect x="50" y="20" width="150" height="160" rx="8" fill="#FEFDFB" stroke="#322B46"
+                            stroke-width="2" />
+
+                        <!-- Clipboard clip -->
+                        <rect x="100" y="10" width="50" height="20" rx="4" fill="#322B46" />
+
+                        <!-- Completed task 1 -->
+                        <g transform="translate(70, 50)">
+                            <rect width="24" height="24" rx="4" fill="#91BC4A" />
+                            <path d="M6 12 L10 16 L18 8" stroke="#FEFDFB" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <rect x="32" y="8" width="80" height="8" rx="4" fill="#E0DED9" opacity="0.6" />
+                        </g>
+
+                        <!-- Completed task 2 -->
+                        <g transform="translate(70, 90)">
+                            <rect width="24" height="24" rx="4" fill="#91BC4A" />
+                            <path d="M6 12 L10 16 L18 8" stroke="#FEFDFB" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <rect x="32" y="8" width="60" height="8" rx="4" fill="#E0DED9" opacity="0.6" />
+                        </g>
+
+                        <!-- Pending task (empty checkbox) -->
+                        <g transform="translate(70, 130)">
+                            <rect width="24" height="24" rx="4" fill="none" stroke="#322B46" stroke-width="2" />
+                            <rect x="32" y="8" width="70" height="8" rx="4" fill="#E0DED9" />
+                        </g>
+
+                        <!-- Decorative accent -->
+                        <circle cx="200" cy="60" r="4" fill="#BE682D" opacity="0.3" />
+                        <circle cx="210" cy="100" r="3" fill="#91BC4A" opacity="0.3" />
+                    </svg>
+                </div>
+                <p id="empty-message" class="empty-state__text">
+                    No hay tareas pendientes. <br>
+                    <span class="text-subtle">¡Disfruta tu día!</span>
+                </p>
+            </div>
+        </main>
     </div>
 
     <!-- JavaScript -->

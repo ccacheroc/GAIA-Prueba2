@@ -37,7 +37,7 @@
 
 ### Tickets for TM-USER-001
 
-#### - [ ] TM-USER-001-FE-T01 — Create Base HTML Structure & Layout
+#### - [x] TM-USER-001-FE-T01 — Create Base HTML Structure & Layout (2026-01-31)
 
 **Type:** FE  
 **Priority:** High (Blocking)  
