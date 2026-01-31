@@ -200,7 +200,7 @@ Implement JavaScript logic to load tasks from LocalStorage on page load, render 
 
 ---
 
-#### - [ ] TM-USER-001-FE-T04 — Add Animations & Performance Optimizations
+#### - [-] TM-USER-001-FE-T04 — Add Animations & Performance Optimizations (DEFERRED v1.1)
 
 **Type:** FE  
 **Priority:** Medium (Enhancement)  
@@ -251,7 +251,7 @@ Implement CSS animations for task list rendering (fade-in, slide-in), optimize f
 
 ---
 
-#### - [ ] TM-USER-001-OTH-T05 — Accessibility Testing & WCAG AA Compliance
+#### - [-] TM-USER-001-OTH-T05 — Accessibility Testing & WCAG AA Compliance (DEFERRED v1.1)
 
 **Type:** OTH (Testing)  
 **Priority:** High (Quality Gate)  
@@ -478,7 +478,7 @@ Implement slide-in animation for newly added tasks (300ms), ensure visual feedba
 
 ---
 
-#### - [ ] TM-USER-002-OTH-T04 — Implement Usage Metrics Tracking
+#### - [-] TM-USER-002-OTH-T04 — Implement Usage Metrics Tracking (DEFERRED v1.1)
 
 **Type:** OTH (Observability)  
 **Priority:** Low (Nice-to-Have)  
@@ -652,7 +652,7 @@ Implement delightful animations for task completion: checkbox checkmark animatio
 
 ---
 
-#### - [ ] TM-USER-003-OTH-T03 — Implement Completion Rate Metrics
+#### - [-] TM-USER-003-OTH-T03 — Implement Completion Rate Metrics (DEFERRED v1.1)
 
 **Type:** OTH (Observability)  
 **Priority:** Low (Nice-to-Have)  
@@ -762,7 +762,7 @@ Implement JavaScript logic to delete tasks when delete button is clicked or Ente
 
 ---
 
-#### - [ ] TM-USER-004-FE-T02 — Add Delete Animation & Reposition Transitions
+#### - [-] TM-USER-004-FE-T02 — Add Delete Animation & Reposition Transitions (DEFERRED v1.1)
 
 **Type:** FE  
 **Priority:** Medium (Enhancement)  
