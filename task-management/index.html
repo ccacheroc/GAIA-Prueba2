@@ -35,9 +35,19 @@
 
         <!-- Main Content -->
         <main class="app-main">
-            <!-- Task Input Placeholder (TM-USER-002) -->
+            <!-- Task Input (TM-USER-002) -->
             <section id="task-input-container" class="task-input-container">
-                <!-- Task Form will be injected here in TM-USER-002-FE-T01 -->
+                <form id="task-form" class="task-form" novalidate>
+                    <div class="input-group">
+                        <label for="new-task-input" class="sr-only">Nueva tarea</label>
+                        <input type="text" id="new-task-input" class="task-input" placeholder="¿Qué necesitas hacer?"
+                            autocomplete="off" aria-describedby="task-error">
+                        <button type="submit" class="add-button" aria-label="Añadir tarea">
+                            Añadir
+                        </button>
+                    </div>
+                    <div id="task-error" class="error-message" role="alert" aria-live="assertive"></div>
+                </form>
             </section>
 
             <!-- Task List Container -->
