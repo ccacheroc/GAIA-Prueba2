@@ -433,7 +433,7 @@ Implement JavaScript logic to handle task submission (button click + Enter key),
 
 ---
 
-#### - [ ] TM-USER-002-FE-T03 — Add Task Animation & Performance Tuning
+#### - [x] TM-USER-002-FE-T03 — Add Task Animation & Performance Tuning (2026-01-31)
 
 **Type:** FE  
 **Priority:** Medium (Enhancement)  
