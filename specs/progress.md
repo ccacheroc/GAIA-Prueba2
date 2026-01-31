@@ -175,3 +175,9 @@ This file tracks the historical progress of TaskFlow development.
 - task-management/styles.css (Animation Keyframes)
 - task-management/app.js (Optimistic UI & Prepend)
 **Notes**: Added visual polish with slide-in animations and optimized the add task flow to be non-blocking.
+
+**Date**: 2026-01-31
+**Milestone**: Executed plan TM-USER-003-FE-T01 (workflow: /execute-plan)
+**Artifacts**:
+- task-management/app.js (Toggle Logic)
+**Notes**: Implemented event delegation for checkboxes, state toggling, automatic re-sorting (pending > completed), and persistence.

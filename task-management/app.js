@@ -75,14 +75,22 @@ const TaskManager = {
         if (e.target.matches('.task-checkbox')) {
             const card = e.target.closest('.task-card');
             const id = card.dataset.id;
-            this.toggleTaskCompletion(id);
+            // Pass the event to get coordinates for confetti
+            this.toggleTaskCompletion(id, e);
         }
     },
 
-    toggleTaskCompletion(id) {
+    toggleTaskCompletion(id, e) {
         const task = this.tasks.find(t => t.id === id);
         if (task) {
             task.completed = !task.completed;
+
+            // Animation: If completing, trigger confetti
+            if (task.completed && e) {
+                const rect = e.target.getBoundingClientRect();
+                DOMRenderer.spawnConfetti(rect.left + 10, rect.top + 10);
+            }
+
             this.renderAll(); // Re-sort and re-render
             this.persistTasks();
         }
@@ -210,6 +218,34 @@ const DOMRenderer = {
         const el = this.createTaskElement(task);
         el.classList.add('anim-enter');
         this.elements.taskList.prepend(el);
+    },
+
+    spawnConfetti(x, y) {
+        // Simple confetti implementation
+        const colors = ['#BE682D', '#2B1B4D', '#4A4063', '#FFFFFF'];
+
+        for (let i = 0; i < 12; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+
+            // Random direction
+            const angle = Math.random() * Math.PI * 2;
+            const velocity = 50 + Math.random() * 50;
+            const tx = Math.cos(angle) * velocity + 'px';
+            const ty = Math.sin(angle) * velocity + 'px';
+
+            const color = colors[Math.floor(Math.random() * colors.length)];
+
+            confetti.style.setProperty('--tx', tx);
+            confetti.style.setProperty('--ty', ty);
+            confetti.style.backgroundColor = color;
+            confetti.style.left = x + 'px';
+            confetti.style.top = y + 'px';
+
+            document.body.appendChild(confetti);
+
+            setTimeout(() => confetti.remove(), 1000);
+        }
     },
 
     updateCounter(count) {

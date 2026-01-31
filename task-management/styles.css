@@ -357,3 +357,45 @@ button {
 .anim-enter {
   animation: slideInFromTop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
+
+/* --- TM-USER-003-FE-T02: Completion Animations --- */
+
+/* Checkbox Bounce */
+.task-checkbox:checked {
+  animation: check-bounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes check-bounce {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* Strikethrough Transition */
+.task-text {
+  position: relative;
+  transition: color 0.3s ease;
+}
+
+.task-card--completed .task-text {
+  text-decoration: line-through;
+  text-decoration-color: var(--color-terracotta);
+  color: var(--text-tertiary);
+}
+
+/* Confetti Particle */
+.confetti {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  background-color: var(--color-terracotta);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1000;
+  animation: confetti-fall 1s ease-out forwards;
+}
+
+@keyframes confetti-fall {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+}
