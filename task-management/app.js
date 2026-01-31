@@ -28,6 +28,7 @@ const TaskManager = {
     setupEventListeners() {
         const form = document.getElementById('task-form');
         const input = document.getElementById('new-task-input');
+        const list = document.getElementById('task-list');
 
         if (form) {
             form.addEventListener('submit', (e) => this.handleAddTask(e));
@@ -36,6 +37,10 @@ const TaskManager = {
         if (input) {
             input.addEventListener('input', () => DOMRenderer.hideError());
         }
+
+        if (list) {
+            list.addEventListener('change', (e) => this.handleTaskChange(e));
+        }
     },
 
     handleAddTask(e) {
@@ -43,13 +48,11 @@ const TaskManager = {
         const input = document.getElementById('new-task-input');
         const text = input.value.trim();
 
-        // 1. Validation
         if (!text) {
             DOMRenderer.showError('Por favor, escribe una tarea');
             return;
         }
 
-        // 2. Create Task Object
         const newTask = {
             id: Date.now().toString(),
             text: text,
@@ -57,31 +60,45 @@ const TaskManager = {
             createdAt: Date.now()
         };
 
-        // 3. Update State (Add to beginning)
         this.tasks.unshift(newTask);
 
-        // 4. Optimistic UI Update (Prepend + Animation)
         DOMRenderer.prependTask(newTask);
+        this.updatePendingCount();
 
-        // Update Counter immediatelly
-        const pendingCount = this.tasks.filter(t => !t.completed).length;
-        DOMRenderer.updateCounter(pendingCount);
-
-        // Clear Input immediately
         input.value = '';
         input.focus();
 
-        // 5. Async Persistence (Yield to UI thread)
+        this.persistTasks();
+    },
+
+    handleTaskChange(e) {
+        if (e.target.matches('.task-checkbox')) {
+            const card = e.target.closest('.task-card');
+            const id = card.dataset.id;
+            this.toggleTaskCompletion(id);
+        }
+    },
+
+    toggleTaskCompletion(id) {
+        const task = this.tasks.find(t => t.id === id);
+        if (task) {
+            task.completed = !task.completed;
+            this.renderAll(); // Re-sort and re-render
+            this.persistTasks();
+        }
+    },
+
+    updatePendingCount() {
+        const pendingCount = this.tasks.filter(t => !t.completed).length;
+        DOMRenderer.updateCounter(pendingCount);
+    },
+
+    persistTasks() {
         requestAnimationFrame(() => {
             setTimeout(() => {
                 const saved = StorageWrapper.saveTasks(this.tasks);
                 if (!saved) {
-                    // Rollback if storage failed
-                    this.tasks.shift();
-                    DOMRenderer.removeTaskElement(newTask.id); // Need to implement this helper or just re-render
-                    DOMRenderer.showError('No se pudo guardar la tarea. Memoria llena.');
-                    // Revert counter
-                    DOMRenderer.updateCounter(pendingCount - 1);
+                    DOMRenderer.showError('No se pudo guardar. Memoria llena.');
                 }
             }, 0);
         });
@@ -97,12 +114,9 @@ const TaskManager = {
     },
 
     renderAll() {
-        // Full re-render for init or large changes
         const sortedTasks = this.getSortedTasks();
-        const pendingCount = this.tasks.filter(t => !t.completed).length;
-
+        this.updatePendingCount();
         DOMRenderer.renderTaskList(sortedTasks);
-        DOMRenderer.updateCounter(pendingCount);
         DOMRenderer.toggleEmptyState(this.tasks.length === 0);
     }
 };
@@ -196,15 +210,6 @@ const DOMRenderer = {
         const el = this.createTaskElement(task);
         el.classList.add('anim-enter');
         this.elements.taskList.prepend(el);
-    },
-
-    removeTaskElement(id) {
-        const el = this.elements.taskList.querySelector(`[data-id="${id}"]`);
-        if (el) el.remove();
-
-        if (this.elements.taskList.children.length === 0) {
-            this.toggleEmptyState(true);
-        }
     },
 
     updateCounter(count) {

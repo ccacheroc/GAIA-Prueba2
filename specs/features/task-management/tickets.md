@@ -543,7 +543,7 @@ Implement lightweight metrics tracking in localStorage to measure task creation 
 
 ### Tickets for TM-USER-003
 
-#### - [ ] TM-USER-003-FE-T01 — Implement Toggle Completion Logic
+#### - [x] TM-USER-003-FE-T01 — Implement Toggle Completion Logic (2026-01-31)
 
 **Type:** FE  
 **Priority:** High (Blocking)  
