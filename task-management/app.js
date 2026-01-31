@@ -39,7 +39,18 @@ const TaskManager = {
         }
 
         if (list) {
+            list.addEventListener('click', (e) => this.handleSubmitEvents(e));
             list.addEventListener('change', (e) => this.handleTaskChange(e));
+        }
+    },
+
+    handleSubmitEvents(e) {
+        // Handle Delete Button Click
+        const btn = e.target.closest('.delete-btn');
+        if (btn) {
+            const card = btn.closest('.task-card');
+            const id = card.dataset.id;
+            this.deleteTask(id);
         }
     },
 
@@ -75,7 +86,6 @@ const TaskManager = {
         if (e.target.matches('.task-checkbox')) {
             const card = e.target.closest('.task-card');
             const id = card.dataset.id;
-            // Pass the event to get coordinates for confetti
             this.toggleTaskCompletion(id, e);
         }
     },
@@ -85,15 +95,21 @@ const TaskManager = {
         if (task) {
             task.completed = !task.completed;
 
-            // Animation: If completing, trigger confetti
             if (task.completed && e) {
                 const rect = e.target.getBoundingClientRect();
                 DOMRenderer.spawnConfetti(rect.left + 10, rect.top + 10);
             }
 
-            this.renderAll(); // Re-sort and re-render
+            this.renderAll();
             this.persistTasks();
         }
+    },
+
+    deleteTask(id) {
+        this.tasks = this.tasks.filter(t => t.id !== id);
+        DOMRenderer.removeTaskElement(id);
+        this.updatePendingCount();
+        this.persistTasks();
     },
 
     updatePendingCount() {
@@ -114,9 +130,7 @@ const TaskManager = {
 
     getSortedTasks() {
         return [...this.tasks].sort((a, b) => {
-            // 1. Pending before Completed
             if (a.completed !== b.completed) return a.completed ? 1 : -1;
-            // 2. Newest first (descending ID/Timestamp)
             return b.createdAt - a.createdAt;
         });
     },
@@ -220,30 +234,33 @@ const DOMRenderer = {
         this.elements.taskList.prepend(el);
     },
 
-    spawnConfetti(x, y) {
-        // Simple confetti implementation
-        const colors = ['#BE682D', '#2B1B4D', '#4A4063', '#FFFFFF'];
+    removeTaskElement(id) {
+        const el = this.elements.taskList.querySelector(`[data-id="${id}"]`);
+        if (el) {
+            el.remove();
+        }
 
+        if (this.elements.taskList.children.length === 0) {
+            this.toggleEmptyState(true);
+        }
+    },
+
+    spawnConfetti(x, y) {
+        const colors = ['#BE682D', '#2B1B4D', '#4A4063', '#FFFFFF'];
         for (let i = 0; i < 12; i++) {
             const confetti = document.createElement('div');
             confetti.className = 'confetti';
-
-            // Random direction
             const angle = Math.random() * Math.PI * 2;
             const velocity = 50 + Math.random() * 50;
             const tx = Math.cos(angle) * velocity + 'px';
             const ty = Math.sin(angle) * velocity + 'px';
-
             const color = colors[Math.floor(Math.random() * colors.length)];
-
             confetti.style.setProperty('--tx', tx);
             confetti.style.setProperty('--ty', ty);
             confetti.style.backgroundColor = color;
             confetti.style.left = x + 'px';
             confetti.style.top = y + 'px';
-
             document.body.appendChild(confetti);
-
             setTimeout(() => confetti.remove(), 1000);
         }
     },

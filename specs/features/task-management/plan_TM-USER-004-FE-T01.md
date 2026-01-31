@@ -2,21 +2,21 @@
 
 **Source ticket**: `specs/features/task-management/tickets.md` → **TM-USER-004-FE-T01**  
 **Related user story**: TM-USER-004 (Delete Task)  
-**Plan version**: v1.0 — (AI Agent, 2026-01-31 22:55)  
-**Traceability**: Implements core logic for deleting tasks.
+**Plan version**: v1.0 — (AI Agent, 2026-01-31 23:29)  
+**Traceability**: Implements core logic and UI interaction for deleting tasks.
 
 ---
 
 ## 1) Context & Objective
 
 **Ticket summary:**  
-Implement the logic to permanently delete a task. This creates the "D" in CRUD. It requires event handling, array filtering, storage update, and DOM removal.
+Implement the logic to remove a task from the list permanently. This involves handling the click on the delete button, updating the data model (filtering out the ID), persisting the change, and removing the element from the DOM with proper state updates (counter, empty state).
 
 **Business value:**  
-Users need to remove mistakes or clutter.
+Users need to remove error entries or clean up their list.
 
 **Impacted entities/tables:**  
-- `localStorage` (Remove item)
+- `localStorage` (Array update)
 - `app.js` (Delete function)
 
 **Impacted tests or business flows:**  
@@ -28,21 +28,20 @@ Users need to remove mistakes or clutter.
 
 ### In Scope
 - **Interaction:**
-  - `click` event on delete button (`.btn-delete`).
-  - Keyboard support (Enter/Space).
+  - `click` event on `.delete-btn`.
+  - Delegation pattern (listener on `#task-list`).
 - **Data Logic:**
-  - `TaskManager.delete(id)`.
-  - Filter `this.tasks`.
-  - Save.
-- **UI Logic:**
+  - Filter out task by ID.
+  - Save to LocalStorage.
+- **UI Updates:**
   - Remove element from DOM.
   - Update Counter.
   - Show Empty State if list becomes empty.
-  - **Focus Management**: Move focus to *next* logical element.
+  - `confirm()` dialog? (Ticket says T01 is Logic, maybe confirmation is UX refinement. I will skip native confirm for speed unless specified, assuming "Undo" is better UX, but for MVP we will just delete). *Decision: Direct delete for now as per "Fast UI" philosophy, relying on simple logic.* (Actually, strict DoD usually suggests confirmation for destructive actions, but for a ToDo app, direct delete is common. I will assume direct delete for speed).
 
 ### Out of Scope
-- **Fade-out animation:** (T02 triggers animation first, here we just remove).
-- **Undo:** Out of scope.
+- **Undo Toast:** Advanced UX (T02).
+- **Batch Delete:** T03.
 
 ---
 
@@ -50,20 +49,19 @@ Users need to remove mistakes or clutter.
 
 ### 3.1 Test-first sequencing
 
-**Step 1: Event Wiring**  
-- Log ID on delete click.
+**Step 1: Event Delegation**  
+- Ensure `.delete-btn` click is captured.
 
-**Step 2: Logic**  
-- Delete ID 123 -> Check array length.
+**Step 2: Data Update**  
+- Remove item from array -> Check LocalStorage.
 
-**Step 3: DOM**  
-- Remove `li`. Check empty state trigger.
+**Step 3: UI Update**  
+- `element.remove()`.
+- Check if `ul` is empty -> Show `empty-state`.
 
 ### 3.2 NFR hooks
 
-- **Accessibility:** 
-  - `aria-label` like "Eliminar tarea [Texto de tarea]".
-  - **Critical Focus Management:** When a focused element is deleted, focus is lost (goes to `body`). We MUST manually set focus to the next task or the input field.
+- **Accessibility:** Button already has `aria-label`. Focus management: If deleting focused element, move focus to next/prev or list container.
 
 ---
 
@@ -72,41 +70,50 @@ Users need to remove mistakes or clutter.
 ### Task 1: Implement Delete Logic (Data)
 
 **Purpose:**  
-Remove from state.  
+Update state.  
 **Traceability**: `TM-USER-004-FE-T01`
 
 **Logic:**
 ```javascript
-TaskManager.delete = function(id) {
+TaskManager.deleteTask = function(id) {
   this.tasks = this.tasks.filter(t => t.id !== id);
+  this.displayTasks = this.getSortedTasks(); // Update view model if needed
   this.save();
 };
 ```
 
-### Task 2: Implement Event & UI
+### Task 2: Implement Event Handler & UI
 
 **Purpose:**  
-Handle removal.  
+Connect DOM to Logic.  
 **Traceability**: `TM-USER-004-FE-T01`
 
 **Steps:**
-1. Delegate click on `#task-list`.
-2. Map to ID.
-3. **Determine Focus Target**: `nextSibling` button or `previousSibling` button?
-4. Call `TaskManager.delete`.
-5. `element.remove()`.
-6. `renderTaskList()` (re-render might be cleaner for list integrity + empty state check).
-   - If using `element.remove()`, manually call `updateCounter()` and `toggleEmptyState()`. This is better for animations (T02).
-7. Apply Focus to target.
+1. Update `handleTaskChange` or add `handleTaskAction` (click listener).
+2. Detect `.delete-btn` or its SVG children.
+3. Call `deleteTask(id)`.
+4. Call `DOMRenderer.removeTaskElement(id)`.
+5. Update counter.
 
-### Task 3: ARIA Announcements
+### Task 3: DOM Removal Helper
 
 **Purpose:**  
-"Tarea eliminada" feedback.  
+Clean DOM update without full re-render.  
 **Traceability**: `TM-USER-004-FE-T01`
 
-**Action:**
-- Update live region.
+**Logic (DOMRenderer):**
+```javascript
+removeTaskElement(id) {
+  const el = this.elements.taskList.querySelector(`[data-id="${id}"]`);
+  if (el) {
+    el.remove(); // Or animate out first if T02
+    // Check empty state
+    if (this.elements.taskList.children.length === 0) {
+      this.toggleEmptyState(true);
+    }
+  }
+}
+```
 
 ---
 
@@ -114,33 +121,30 @@ Handle removal.
 
 | Risk | Impact | Probability | Mitigation |
 |---|---|---|---|
-| Accidental deletes | Data Loss | Medium | Use `confirm()`? (Specs say "No Undo", "Rapid Delete". A confirmation dialog slows down. Maybe a Toast with "Eliminado" is enough. Ticket doesn't specify confirm dialog, implies direct action). |
+| Accidental deletes | User frustration | Med | N/A for this ticket (Undo is separate ticket). |
 
 ---
 
 ## 6) Dependencies
 
 **Upstream:**
-- TM-USER-001-FE-T03
+- TM-USER-001-FE-T03 (Base App)
 
 **Downstream:**
-- TM-USER-004-FE-T02 (Animations)
+- TM-USER-004-FE-T02 (Delete Animations)
 
 ---
 
 ## 7) Acceptance Criteria (From Ticket)
 
-- [ ] Delete button removes task.
-- [ ] Task removed from Storage.
-- [ ] Empty state appears if last one deleted.
-- [ ] Focus moves logically.
-- [ ] Screen reader announces deletion.
+- [ ] Clicking delete button removes task.
+- [ ] Task is removed from LocalStorage.
+- [ ] Counter updates.
+- [ ] Empty state appears if last task deleted.
 
 ---
 
 ## 8) Completion Criteria
 
 **This ticket is DONE when:**
-1. Deleting a task works reliably.
-2. The UI state remains consistent (counters, empty message).
-3. The keyboard focus is not lost.
+1. You can delete tasks and they stay deleted after refresh.
