@@ -1,24 +1,255 @@
 /**
- * TaskFlow - Task Management Styles
+ * Feature: Task Management
+ * User Story: ALL
+ * Ticket: TM-USER-001-FE-T02 (Visual Design System)
  * 
- * [Feature: Task Management]
- * [Tickets: TM-SETUP-OTH-T01 (skeleton), TM-USER-001-FE-T02 (design system)]
- * 
- * Structure:
- * 1. CSS Reset & Base Styles
- * 2. CSS Custom Properties (Design Tokens)
- * 3. Typography
- * 4. Layout & Grid
- * 5. Components (Task Cards, Buttons, Forms)
- * 6. Animations
- * 7. Responsive Design
- * 8. Accessibility (Focus States, Reduced Motion)
- * 
- * Implementation will follow Brand Guidelines:
- * - Colors: Navy (#322B46), Terracotta AA (#B2612A), Green AA (#617F2F)
- * - Typography: Inter (Google Fonts)
- * - Spacing: 8pt grid (multiples of 4px/8px)
- * - Accessibility: WCAG AA compliance (4.5:1 normal text, 3:1 large text)
+ * STRUCTURE:
+ * 1. Design Tokens (Current Ticket)
+ * 2. Reset & Base Styles
+ * 3. Layout & Container
+ * 4. Components (Header, Input, List, Empty State)
+ * 5. Utilities (A11y, Layout)
  */
 
-/* Placeholder - actual styles implemented in TM-USER-001-FE-T02 */
+/* 1. Design Tokens */
+:root {
+    /* Colors - Brand Palette */
+    --color-navy: #322B46;
+    --color-terracotta: #BE682D;
+    --color-green: #91BC4A;
+    --color-white: #FEFDFB;
+    /* Warm White */
+    --color-gray-50: #F9F8F6;
+    --color-gray-100: #F3F2F0;
+    --color-gray-200: #E0DED9;
+    --color-gray-300: #CDCAC6;
+
+    /* Semantic Colors */
+    --text-primary: var(--color-navy);
+    --text-secondary: rgba(50, 43, 70, 0.6);
+    --text-tertiary: rgba(50, 43, 70, 0.4);
+    --bg-app: linear-gradient(135deg, #FEFDFB 0%, #F3F2F0 100%);
+    --bg-card: rgba(255, 255, 255, 0.8);
+    --border-card: rgba(255, 255, 255, 0.6);
+    --focus-ring: var(--color-terracotta);
+
+    /* Typography */
+    --font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+    --fw-light: 300;
+    --fw-regular: 400;
+    --fw-medium: 500;
+    --fw-semibold: 600;
+    --fw-bold: 700;
+
+    /* Spacing System (4px micro-grid / 8px base) */
+    --space-2xs: 4px;
+    --space-xs: 8px;
+    --space-s: 12px;
+    --space-m: 16px;
+    --space-l: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+
+    /* Effects */
+    --shadow-sm: 0 2px 8px rgba(50, 43, 70, 0.04);
+    --shadow-card: 0 4px 24px rgba(50, 43, 70, 0.08);
+    --shadow-hover: 0 8px 32px rgba(50, 43, 70, 0.12);
+    --radius-s: 8px;
+    --radius-m: 12px;
+    --radius-l: 16px;
+    --radius-xl: 24px;
+    --blur-card: 10px;
+
+    /* Transitions */
+    --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 2. Reset & Base Styles */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-family);
+    color: var(--text-primary);
+    background: var(--bg-app);
+    min-height: 100vh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+    font-family: inherit;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+/* Accessibility: Focus Indicators */
+:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* 3. Layout */
+#app {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: var(--space-xl) var(--space-m);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+}
+
+.app-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+    flex: 1;
+    /* Pushes footer (if any) down */
+}
+
+/* 4. Components */
+
+/* --- App Header --- */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: var(--space-s);
+}
+
+.app-title {
+    font-size: 1.75rem;
+    font-weight: var(--fw-bold);
+    letter-spacing: -0.02em;
+    color: var(--color-navy);
+}
+
+.task-counter {
+    font-size: 0.875rem;
+    font-weight: var(--fw-medium);
+    color: var(--text-secondary);
+    background: rgba(50, 43, 70, 0.05);
+    padding: var(--space-2xs) var(--space-s);
+    border-radius: var(--radius-l);
+    cursor: default;
+}
+
+/* --- Task Input Layout (Placeholder styling for context) --- */
+.task-input-container {
+    margin-bottom: var(--space-m);
+}
+
+/* --- Task List --- */
+.task-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+}
+
+/* Component: Task Card (Used later in JS, defined here for system completeness) */
+.task-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    padding: var(--space-m);
+    background: var(--bg-card);
+    backdrop-filter: blur(var(--blur-card));
+    -webkit-backdrop-filter: blur(var(--blur-card));
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    will-change: transform;
+}
+
+.task-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+    border-color: rgba(255, 255, 255, 0.9);
+}
+
+.task-card--completed {
+    opacity: 0.6;
+    background: rgba(255, 255, 255, 0.4);
+    box-shadow: none;
+}
+
+.task-card--completed:hover {
+    transform: none;
+    box-shadow: none;
+    opacity: 0.8;
+}
+
+/* --- Empty State --- */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: var(--space-2xl) 0;
+    animation: fadeIn 0.6s ease-out;
+}
+
+.empty-state__illustration {
+    margin-bottom: var(--space-l);
+    /* SVG sizing handled by attribute, but safeguard here */
+    max-width: 100%;
+    height: auto;
+}
+
+.empty-state__text {
+    font-size: 1.125rem;
+    color: var(--color-navy);
+    font-weight: var(--fw-medium);
+}
+
+.text-subtle {
+    display: block;
+    margin-top: var(--space-2xs);
+    font-size: 0.925rem;
+    color: var(--text-secondary);
+    font-weight: var(--fw-regular);
+}
+
+/* 5. Keyframes */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 6. Responsive Adjustments */
+@media (max-width: 480px) {
+    #app {
+        padding: var(--space-m);
+        gap: var(--space-l);
+    }
+
+    .app-title {
+        font-size: 1.5rem;
+    }
+
+    .empty-state__illustration svg {
+        width: 200px;
+        /* Scale down slightly on very small screens */
+        height: auto;
+    }
+}
