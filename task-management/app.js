@@ -3,11 +3,6 @@
  * 
  * Feature: Task Management
  * Tickets: TM-USER-001 (View), TM-USER-002 (Add), TM-USER-003 (Complete), TM-USER-004 (Delete)
- * 
- * Architecture:
- * - Data Layer: LocalStorage Wrapper
- * - Business Layer: TaskManager (State, Sorting)
- * - Presentation Layer: DOM Renderer (XSS Safe)
  */
 
 'use strict';
@@ -27,19 +22,59 @@ const TaskManager = {
     init() {
         this.tasks = StorageWrapper.getTasks();
 
-        // --- Temporary Mock Data for Review (Remove in TM-USER-002) ---
-        if (this.tasks.length === 0) {
-            console.log('Seed: Adding mock tasks for visual verification.');
-            this.tasks = [
-                { id: '1', text: 'Revisar diseño final', completed: true, createdAt: 1700000000000 },
-                { id: '2', text: 'Implementar lógica JS', completed: false, createdAt: 1700000001000 },
-                { id: '3', text: 'Comprar café ☕️', completed: false, createdAt: 1700000002000 }
-            ];
-            StorageWrapper.saveTasks(this.tasks); // Save mock data so it persists once
-        }
-        // -------------------------------------------------------------
+        // Setup Event Listeners
+        this.setupEventListeners();
 
+        // Initial Render
         this.renderAll();
+    },
+
+    setupEventListeners() {
+        const form = document.getElementById('task-form');
+        const input = document.getElementById('new-task-input');
+
+        if (form) {
+            form.addEventListener('submit', (e) => this.handleAddTask(e));
+        }
+
+        if (input) {
+            input.addEventListener('input', () => DOMRenderer.hideError());
+        }
+    },
+
+    handleAddTask(e) {
+        e.preventDefault();
+        const input = document.getElementById('new-task-input');
+        const text = input.value.trim();
+
+        // 1. Validation
+        if (!text) {
+            DOMRenderer.showError('Por favor, escribe una tarea');
+            return;
+        }
+
+        // 2. Create Task Object
+        const newTask = {
+            id: Date.now().toString(),
+            text: text,
+            completed: false,
+            createdAt: Date.now()
+        };
+
+        // 3. Update State (Add to beginning)
+        this.tasks.unshift(newTask);
+
+        // 4. Persist
+        if (StorageWrapper.saveTasks(this.tasks)) {
+            // 5. Update UI
+            this.renderAll();
+            input.value = '';
+            input.focus();
+        } else {
+            // Rollback if storage failed
+            this.tasks.shift();
+            DOMRenderer.showError('No se pudo guardar la tarea. Memoria llena.');
+        }
     },
 
     getSortedTasks() {
@@ -79,9 +114,10 @@ const StorageWrapper = {
     saveTasks(tasks) {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            return true;
         } catch (error) {
             console.error('Error saving tasks:', error);
-            alert('No se pudo guardar la tarea. Almacenamiento lleno o bloqueado.');
+            return false;
         }
     }
 };
@@ -94,7 +130,8 @@ const DOMRenderer = {
     elements: {
         taskList: document.getElementById('task-list'),
         taskCounter: document.getElementById('task-counter'),
-        emptyState: document.getElementById('empty-state')
+        emptyState: document.getElementById('empty-state'),
+        errorMsg: document.getElementById('task-error')
     },
 
     renderTaskList(tasks) {
@@ -107,25 +144,19 @@ const DOMRenderer = {
             li.className = `task-card ${task.completed ? 'task-card--completed' : ''}`;
             li.setAttribute('data-id', task.id);
 
-            // 1. Checkbox
-            // Note: Interactions will be handled in TM-USER-003
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
             checkbox.checked = task.completed;
             checkbox.setAttribute('aria-label', `Marcar como ${task.completed ? 'pendiente' : 'completada'}`);
-            checkbox.className = 'task-checkbox'; // For future styling if needed
+            checkbox.className = 'task-checkbox';
 
-            // 2. Text Content (XSS Safe)
             const span = document.createElement('span');
             span.className = 'task-text';
-            span.textContent = task.text; // Text node prevents HTML injection
+            span.textContent = task.text;
 
-            // 3. Delete Button
-            // Note: Interactions will be handled in TM-USER-004
             const deleteBtn = document.createElement('button');
             deleteBtn.className = 'delete-btn';
             deleteBtn.setAttribute('aria-label', `Eliminar tarea: ${task.text}`);
-            // Inline SVG Icon (Trash)
             deleteBtn.innerHTML = `
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M3 5 L3 17 C3 18.1 3.9 19 5 19 L15 19 C16.1 19 17 18.1 17 17 L17 5" />
@@ -136,7 +167,6 @@ const DOMRenderer = {
                 </svg>
             `;
 
-            // Append all to card
             li.appendChild(checkbox);
             li.appendChild(span);
             li.appendChild(deleteBtn);
@@ -160,5 +190,17 @@ const DOMRenderer = {
             this.elements.taskList.style.display = 'flex';
             this.elements.emptyState.style.display = 'none';
         }
+    },
+
+    showError(msg) {
+        this.elements.errorMsg.textContent = msg;
+        // Auto-hide after 3 seconds
+        setTimeout(() => {
+            this.hideError();
+        }, 3000);
+    },
+
+    hideError() {
+        this.elements.errorMsg.textContent = '';
     }
 };

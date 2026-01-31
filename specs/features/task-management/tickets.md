@@ -369,7 +369,7 @@ Create the HTML structure for the task input form, including text input field, s
 
 ---
 
-#### - [ ] TM-USER-002-FE-T02 — Implement Add Task Logic & Validation
+#### - [x] TM-USER-002-FE-T02 — Implement Add Task Logic & Validation (2026-01-31)
 
 **Type:** FE  
 **Priority:** High (Blocking)  
