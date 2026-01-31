@@ -1,0 +1,18 @@
+{
+  "name": "taskflow",
+  "version": "1.0.0",
+  "description": "Minimalist personal task manager with LocalStorage persistence",
+  "main": "index.html",
+  "scripts": {
+    "dev": "live-server --port=8080 --open=index.html",
+    "lint:html": "echo 'HTML validation: https://validator.w3.org/nu/?doc=http://localhost:8080'",
+    "lint:css": "echo 'CSS validation: https://jigsaw.w3.org/css-validator/'",
+    "lighthouse": "echo 'Run Lighthouse in Chrome DevTools for performance audit'"
+  },
+  "keywords": ["task-manager", "vanilla-js", "localStorage", "spa"],
+  "author": "Developer Name",
+  "license": "MIT",
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}

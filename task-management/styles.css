@@ -1,0 +1,24 @@
+/**
+ * TaskFlow - Task Management Styles
+ * 
+ * [Feature: Task Management]
+ * [Tickets: TM-SETUP-OTH-T01 (skeleton), TM-USER-001-FE-T02 (design system)]
+ * 
+ * Structure:
+ * 1. CSS Reset & Base Styles
+ * 2. CSS Custom Properties (Design Tokens)
+ * 3. Typography
+ * 4. Layout & Grid
+ * 5. Components (Task Cards, Buttons, Forms)
+ * 6. Animations
+ * 7. Responsive Design
+ * 8. Accessibility (Focus States, Reduced Motion)
+ * 
+ * Implementation will follow Brand Guidelines:
+ * - Colors: Navy (#322B46), Terracotta AA (#B2612A), Green AA (#617F2F)
+ * - Typography: Inter (Google Fonts)
+ * - Spacing: 8pt grid (multiples of 4px/8px)
+ * - Accessibility: WCAG AA compliance (4.5:1 normal text, 3:1 large text)
+ */
+
+/* Placeholder - actual styles implemented in TM-USER-001-FE-T02 */
