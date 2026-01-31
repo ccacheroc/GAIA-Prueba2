@@ -923,7 +923,7 @@ Initialize project file structure, create placeholder files, configure basic too
 
 ---
 
-### - [ ] TM-SETUP-OTH-T02 — Configure Google Fonts & Base Assets
+### - [x] TM-SETUP-OTH-T02 — Configure Google Fonts & Base Assets (2026-01-31)
 
 **Type:** OTH (Setup)  
 **Priority:** Medium (Blocks styling)  
